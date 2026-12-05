@@ -4,7 +4,7 @@ import asyncio
 import contextvars
 import threading
 from asyncio import TimerHandle, events, exceptions, tasks
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from contextvars import Context
 from dataclasses import dataclass
@@ -19,7 +19,7 @@ from typing import (
 from weakref import WeakKeyDictionary
 
 from .taskcontext import ErrorCallback, LoopExceptionHandler, TaskContext
-from .types import CoroutineLike, OptExcInfo
+from .types import CoroutineLike
 
 T = TypeVar("T")
 
@@ -215,24 +215,24 @@ class TaskScope(TaskContext):
 
     def _hook_task_cancel_methods(self) -> None:
         assert self._host_task is not None
-        self._host_cancel, self._host_task.cancel = (  # type: ignore[method-assign]
+        self._host_cancel, self._host_task.cancel = (
             self._host_task.cancel,
             self._cancel,
         )
-        self._host_cancelling, self._host_task.cancelling = (  # type: ignore[method-assign]
+        self._host_cancelling, self._host_task.cancelling = (
             self._host_task.cancelling,
             self._cancelling,
         )
-        self._host_uncancel, self._host_task.uncancel = (  # type: ignore[method-assign]
+        self._host_uncancel, self._host_task.uncancel = (
             self._host_task.uncancel,
             self._uncancel,
         )
 
     def _restore_task_cancel_methods(self) -> None:
         assert self._host_task is not None
-        self._host_task.cancel = self._host_cancel  # type: ignore[method-assign,assignment]
-        self._host_task.cancelling = self._host_cancelling  # type: ignore[method-assign,assignment]
-        self._host_task.uncancel = self._host_uncancel  # type: ignore[method-assign,assignment]
+        self._host_task.cancel = self._host_cancel  # ty: ignore[invalid-assignment]
+        self._host_task.cancelling = self._host_cancelling  # ty: ignore[invalid-assignment]
+        self._host_task.uncancel = self._host_uncancel  # ty: ignore[invalid-assignment]
         self._host_cancel = None
         self._host_cancelling = None
         self._host_uncancel = None
@@ -364,9 +364,14 @@ class TaskScope(TaskContext):
         self._enter_scope()
         return self
 
-    async def __aexit__(self, *exc_info: OptExcInfo) -> bool | None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
         try:
-            prop_ex = self._exit_scope_prep(*exc_info)  # type: ignore[arg-type]
+            prop_ex = self._exit_scope_prep(exc_type, exc_val, exc_tb)
             child_ex = await self._wait_completion()
             assert not self._tasks
             if child_ex is not None:
@@ -448,7 +453,7 @@ class TaskScope(TaskContext):
         assert self._host_task is not None
         task = self._create_task(coro, name=name, context=context, **kwargs)
         if _has_callgraph:
-            asyncio.future_add_to_awaited_by(task, self._host_task)  # type: ignore[attr-defined]
+            asyncio.future_add_to_awaited_by(task, self._host_task)
         return task
 
     def _is_base_error(self, exc: BaseException) -> TypeGuard[BaseException]:
@@ -463,7 +468,7 @@ class TaskScope(TaskContext):
         assert self._host_task is not None
         self._tasks.discard(task)
         if _has_callgraph:
-            asyncio.future_discard_from_awaited_by(task, self._host_task)  # type: ignore[attr-defined]
+            asyncio.future_discard_from_awaited_by(task, self._host_task)
         if self._on_completed_fut is not None and not self._tasks:
             if not self._on_completed_fut.done():
                 self._on_completed_fut.set_result(True)
@@ -510,7 +515,7 @@ class TaskScope(TaskContext):
 @asynccontextmanager
 async def move_on_after(
     timeout: float | None = None, shield: bool = False
-) -> AsyncIterator[TaskScope]:
+) -> AsyncGenerator[TaskScope]:
     """
     A shortcut to create a :class:`TaskScope` with a timeout while ignoring and continuing after timeout.
 
@@ -592,9 +597,14 @@ class ShieldScope(TaskScope):
         self._disable_subtask = True
         self._enter_scope()
 
-    def __exit__(self, *exc_info: OptExcInfo) -> bool:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool:
         try:
-            prop_ex = self._exit_scope_prep(*exc_info)  # type: ignore[arg-type]
+            prop_ex = self._exit_scope_prep(exc_type, exc_val, exc_tb)
             # skip waiting for child tasks when used in a synchronous context
             return self._exit_scope_conclude(prop_ex)
         finally:

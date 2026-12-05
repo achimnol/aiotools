@@ -1,12 +1,12 @@
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from pprint import pprint
 
 import aiotools
 
 
 @aiotools.actxmgr
-async def mygen(id: int) -> AsyncIterator[str]:
+async def mygen(id: int) -> AsyncGenerator[str]:
     yield f"mygen id is {id}"
 
 

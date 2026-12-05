@@ -94,7 +94,7 @@ async def test_as_completed_safe_immediate_failures() -> None:
             ) as ag:
                 async for result in ag:
                     try:
-                        results.append(await result)  # type: ignore
+                        results.append(await result)
                     except Exception as e:
                         errors.append(e)
             assert results == []

@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 
 import aiotools
 
@@ -7,7 +7,7 @@ lock = asyncio.Lock()
 
 
 @aiotools.actxmgr
-async def mygen(input_value: str) -> AsyncIterator[str]:
+async def mygen(input_value: str) -> AsyncGenerator[str]:
     print(input_value)
     await lock.acquire()
     print("The lock is acquired.")

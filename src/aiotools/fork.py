@@ -41,7 +41,7 @@ __all__ = (
     "afork",
 )
 
-log = logging.getLogger(__spec__.name)
+log = logging.getLogger(__spec__.name)  # ty: ignore[missing-union-attribute]
 
 if sys.platform != "win32":
     MPProcess: TypeAlias = (
@@ -64,7 +64,7 @@ if hasattr(os, "pidfd_open"):
     # and os.pidfd_open() is available in Linux kernel 5.3+.
     # So let's check with os.pidfd_open() which requires higher version.
     try:
-        os.pidfd_open(0, 0)  # type: ignore[attr-defined]
+        os.pidfd_open(0, 0)
     except OSError as e:
         if e.errno in (errno.EBADF, errno.EINVAL):
             _has_pidfd = True
@@ -211,7 +211,7 @@ class PidfdChildProcess(AbstractChildProcess):
             return
         if signum == signal.SIGKILL:
             log.warning("Force-killed hanging child: %d", self._pid)
-        signal.pidfd_send_signal(self._pidfd, signum)  # type: ignore
+        signal.pidfd_send_signal(self._pidfd, signum)
 
     def _do_wait(self) -> None:
         loop = get_running_loop()
@@ -330,7 +330,7 @@ async def _clone_pidfd(
     proc.start()
     assert proc.pid is not None
     pid = proc.pid
-    fd = os.pidfd_open(pid, 0)  # type: ignore
+    fd = os.pidfd_open(pid, 0)
 
     # Wait for the child's readiness notification
     init_event = asyncio.Event()

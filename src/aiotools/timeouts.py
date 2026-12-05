@@ -42,7 +42,7 @@ class Timeout:
         """
         self._state = _State.CREATED
 
-        self._timeout_handler: events.TimerHandle | None = None
+        self._timeout_handler: events.Handle | None = None
         self._task: tasks.Task[Any] | None = None
         self._when = when
 
@@ -68,7 +68,7 @@ class Timeout:
         else:
             loop = events.get_running_loop()
             if when <= loop.time():
-                self._timeout_handler = loop.call_soon(self._on_timeout)  # type: ignore
+                self._timeout_handler = loop.call_soon(self._on_timeout)
             else:
                 self._timeout_handler = loop.call_at(when, self._on_timeout)
 

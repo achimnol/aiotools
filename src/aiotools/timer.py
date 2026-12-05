@@ -6,7 +6,7 @@ import asyncio
 import contextlib
 import enum
 import functools
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from typing import TypeVar
 from unittest import mock
 
@@ -106,7 +106,7 @@ class VirtualClock:
         return orig_select(0)  # override the timeout to zero
 
     @contextlib.contextmanager
-    def patch_loop(self) -> Iterator[None]:
+    def patch_loop(self) -> Generator[None]:
         """
         Override some methods of the current event loop
         so that sleep instantly returns while proceeding the virtual clock.
@@ -121,7 +121,7 @@ class VirtualClock:
             mock.patch.object(
                 loop._selector,
                 "select",
-                new=functools.partial(self._virtual_select, loop._selector.select),
+                new=functools.partial(self._virtual_select, loop._selector.select),  # ty: ignore[missing-attribute]
             ),
             mock.patch.object(
                 loop,

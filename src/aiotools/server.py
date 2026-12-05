@@ -62,7 +62,7 @@ __all__ = (
     "InterruptedBySignal",
 )
 
-log = logging.getLogger(__spec__.name)
+log = logging.getLogger(__spec__.name)  # ty: ignore[missing-union-attribute]
 
 process_index: ContextVar[int] = ContextVar("process_index")
 
@@ -232,7 +232,7 @@ def server_context(
     return helper
 
 
-class _ServerModule(sys.modules[__name__].__class__):  # type: ignore
+class _ServerModule(sys.modules[__name__].__class__):  # ty: ignore[unsupported-base]
     def __call__(
         self,
         func: Callable[

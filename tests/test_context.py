@@ -72,7 +72,7 @@ def test_actxmgr_types() -> None:
             return None
 
     @aiotools.actxmgr
-    async def simple_ctx() -> AsyncIterator[None]:
+    async def simple_ctx() -> AsyncGenerator[None]:
         yield
 
     async def simple_agen() -> AsyncGenerator[None]:
@@ -88,7 +88,7 @@ async def test_actxmgr() -> None:
     step = 0
 
     @aiotools.actxmgr
-    async def simple_ctx(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx(msg: str) -> AsyncGenerator[str]:
         nonlocal step
         step = 1
         await asyncio.sleep(0)
@@ -125,7 +125,7 @@ async def test_actxmgr() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_reuse() -> None:
     @aiotools.actxmgr
-    async def simple_ctx(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx(msg: str) -> AsyncGenerator[str]:
         yield msg
 
     cm = simple_ctx("hello")
@@ -152,7 +152,7 @@ async def test_actxmgr_exception_in_context_body() -> None:
     # should be transparently raised.
 
     @aiotools.actxmgr
-    async def simple_ctx(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx(msg: str) -> AsyncGenerator[str]:
         await asyncio.sleep(0)
         yield msg
         await asyncio.sleep(0)
@@ -189,7 +189,7 @@ async def test_actxmgr_exception_in_initialization() -> None:
     # raised out to the context block.
 
     @aiotools.actxmgr
-    async def simple_ctx1(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx1(msg: str) -> AsyncGenerator[str]:
         await asyncio.sleep(0)
         raise ZeroDivisionError
         await asyncio.sleep(0)
@@ -207,7 +207,7 @@ async def test_actxmgr_exception_in_initialization() -> None:
     exc = RuntimeError("oops")
 
     @aiotools.actxmgr
-    async def simple_ctx2(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx2(msg: str) -> AsyncGenerator[str]:
         await asyncio.sleep(0)
         raise exc
         await asyncio.sleep(0)
@@ -227,7 +227,7 @@ async def test_actxmgr_exception_in_initialization() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_exception_in_finalization() -> None:
     @aiotools.actxmgr
-    async def simple_ctx1(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx1(msg: str) -> AsyncGenerator[str]:
         await asyncio.sleep(0)
         yield msg
         await asyncio.sleep(0)
@@ -245,7 +245,7 @@ async def test_actxmgr_exception_in_finalization() -> None:
     exc = RuntimeError("oops")
 
     @aiotools.actxmgr
-    async def simple_ctx2(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx2(msg: str) -> AsyncGenerator[str]:
         yield msg
         raise exc
 
@@ -262,7 +262,7 @@ async def test_actxmgr_exception_in_finalization() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_exception_uncaught() -> None:
     @aiotools.actxmgr
-    async def simple_ctx(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx(msg: str) -> AsyncGenerator[str]:
         await asyncio.sleep(0)
         yield msg
         await asyncio.sleep(0)
@@ -278,7 +278,7 @@ async def test_actxmgr_exception_uncaught() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_exception_nested() -> None:
     @aiotools.actxmgr
-    async def simple_ctx(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx(msg: str) -> AsyncGenerator[str]:
         yield msg
 
     try:
@@ -297,7 +297,7 @@ async def test_actxmgr_exception_nested() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_exception_chained() -> None:
     @aiotools.actxmgr
-    async def simple_ctx(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx(msg: str) -> AsyncGenerator[str]:
         try:
             await asyncio.sleep(0)
             yield msg
@@ -322,7 +322,7 @@ async def test_actxmgr_exception_chained() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_exception_replaced() -> None:
     @aiotools.actxmgr
-    async def simple_ctx(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx(msg: str) -> AsyncGenerator[str]:
         try:
             await asyncio.sleep(0)
             yield msg
@@ -346,7 +346,7 @@ async def test_actxmgr_exception_replaced() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_stopaiter() -> None:
     @aiotools.actxmgr
-    async def simple_ctx1() -> AsyncIterator[int]:
+    async def simple_ctx1() -> AsyncGenerator[int]:
         await asyncio.sleep(0)
         yield 1
         await asyncio.sleep(0)
@@ -362,7 +362,7 @@ async def test_actxmgr_stopaiter() -> None:
     step = 0
 
     @aiotools.actxmgr
-    async def simple_ctx2() -> AsyncIterator[None]:
+    async def simple_ctx2() -> AsyncGenerator[None]:
         nonlocal step
         step = 1
         try:
@@ -389,7 +389,7 @@ async def test_actxmgr_transparency() -> None:
     step = 0
 
     @aiotools.actxmgr
-    async def simple_ctx1() -> AsyncIterator[None]:
+    async def simple_ctx1() -> AsyncGenerator[None]:
         nonlocal step
         step = 1
         await asyncio.sleep(0)
@@ -411,7 +411,7 @@ async def test_actxmgr_transparency() -> None:
         pytest.fail()
 
     @aiotools.actxmgr
-    async def simple_ctx2() -> AsyncIterator[None]:
+    async def simple_ctx2() -> AsyncGenerator[None]:
         nonlocal step
         step = 1
         await asyncio.sleep(0)
@@ -431,7 +431,7 @@ async def test_actxmgr_transparency() -> None:
         pytest.fail()
 
     @aiotools.actxmgr
-    async def simple_ctx3() -> AsyncIterator[None]:
+    async def simple_ctx3() -> AsyncGenerator[None]:
         nonlocal step
         step = 1
         await asyncio.sleep(0)
@@ -456,7 +456,7 @@ async def test_actxmgr_transparency() -> None:
         pytest.fail()
 
     @aiotools.actxmgr
-    async def simple_ctx4() -> AsyncIterator[None]:
+    async def simple_ctx4() -> AsyncGenerator[None]:
         nonlocal step
         step = 1
         await asyncio.sleep(0)
@@ -482,7 +482,7 @@ async def test_actxmgr_transparency() -> None:
 @pytest.mark.asyncio
 async def test_actxmgr_no_stop() -> None:
     @aiotools.actxmgr
-    async def simple_ctx1(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx1(msg: str) -> AsyncGenerator[str]:
         await asyncio.sleep(0)
         yield msg
         await asyncio.sleep(0)
@@ -507,7 +507,7 @@ async def test_actxmgr_no_stop() -> None:
         pytest.fail()
 
     @aiotools.actxmgr
-    async def simple_ctx2(msg: str) -> AsyncIterator[str]:
+    async def simple_ctx2(msg: str) -> AsyncGenerator[str]:
         try:
             await asyncio.sleep(0)
             yield msg
@@ -527,8 +527,8 @@ async def test_actxmgr_no_stop() -> None:
 
 @pytest.mark.asyncio
 async def test_actxmgr_no_yield() -> None:
-    @aiotools.actxmgr  # type: ignore[arg-type]
-    async def no_yield_ctx1(msg: str) -> AsyncIterator[None]:  # type: ignore[empty-body]
+    @aiotools.actxmgr  # ty: ignore[no-matching-overload]
+    async def no_yield_ctx1(msg: str) -> AsyncIterator[None]:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
         pass
 
     with warnings.catch_warnings():
@@ -550,14 +550,14 @@ async def test_actxmgr_no_yield() -> None:
 @pytest.mark.asyncio
 async def test_actxgroup_exception_from_cm() -> None:
     @aiotools.actxmgr
-    async def ctx1(a: int) -> AsyncIterator[int]:
+    async def ctx1(a: int) -> AsyncGenerator[int]:
         await asyncio.sleep(0)
         raise asyncio.CancelledError
         await asyncio.sleep(0)
         yield a
 
     @aiotools.actxmgr
-    async def ctx2(a: int) -> AsyncIterator[int]:
+    async def ctx2(a: int) -> AsyncGenerator[int]:
         await asyncio.sleep(0)
         raise ZeroDivisionError
         await asyncio.sleep(0)
@@ -570,12 +570,12 @@ async def test_actxgroup_exception_from_cm() -> None:
         assert isinstance(values[1], ZeroDivisionError)
 
     @aiotools.actxmgr
-    async def ctx3(a: int) -> AsyncIterator[int]:
+    async def ctx3(a: int) -> AsyncGenerator[int]:
         yield a
         raise asyncio.CancelledError
 
     @aiotools.actxmgr
-    async def ctx4(a: int) -> AsyncIterator[int]:
+    async def ctx4(a: int) -> AsyncGenerator[int]:
         yield a
         raise ZeroDivisionError
 
@@ -595,7 +595,7 @@ async def test_actxgroup_exception_from_body() -> None:
     exit_count = 0
 
     @aiotools.actxmgr
-    async def ctx1(a: int) -> AsyncIterator[int]:
+    async def ctx1(a: int) -> AsyncGenerator[int]:
         nonlocal exit_count
         await asyncio.sleep(0)
         yield a
@@ -622,7 +622,7 @@ async def test_actxgroup_exception_from_body() -> None:
     exit_count = 0
 
     @aiotools.actxmgr
-    async def ctx2(a: int) -> AsyncIterator[int]:
+    async def ctx2(a: int) -> AsyncGenerator[int]:
         nonlocal exit_count
         try:
             await asyncio.sleep(0)
