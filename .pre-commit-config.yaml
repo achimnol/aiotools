@@ -1,5 +1,8 @@
 ci:
   autoupdate_schedule: quarterly
+  # The ty hook resolves the project dependencies via uv, which requires network
+  # access unavailable in pre-commit.ci.  The CI lint job runs ty instead.
+  skip: [ty]
 repos:
 - repo: https://github.com/pre-commit/pre-commit-hooks
   rev: v6.0.0
