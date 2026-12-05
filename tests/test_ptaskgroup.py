@@ -1,6 +1,3 @@
-# mypy: disable-error-code="deprecated"
-# pyright: reportDeprecated=false
-
 from __future__ import annotations
 
 import asyncio
@@ -27,7 +24,7 @@ async def test_ptaskgroup_naming() -> None:
         t = tg.create_task(subtask(), name="ABC")
         assert tg.get_name() == "XYZ"
         if hasattr(t, "get_name"):
-            assert t.get_name() == "ABC"
+            assert t.get_name() == "ABC"  # ty: ignore[not-callable]
 
 
 @pytest.mark.asyncio

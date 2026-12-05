@@ -5,7 +5,7 @@ from functools import partial, partialmethod
 from typing import Any, TypeAlias, TypeVar, overload
 
 from async_lru import (
-    _LRUCacheWrapper,  # type: ignore  # (intentionally importing private type)
+    _LRUCacheWrapper,
     alru_cache,
 )
 
@@ -83,8 +83,10 @@ def lru_cache(
        Thanks to the above change, it can now decorate instance methods
        while preserving the full typing information.
     """
-    return alru_cache(
-        maxsize=maxsize,
-        typed=typed,
-        ttl=expire_after,
-    )
+    if maxsize is None or isinstance(maxsize, int):
+        return alru_cache(
+            maxsize=maxsize,
+            typed=typed,
+            ttl=expire_after,
+        )
+    return alru_cache(maxsize)

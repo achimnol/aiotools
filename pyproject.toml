@@ -88,6 +88,10 @@ src = ["src", "tests", "examples"]
 target-version = "py311"
 preview = true
 
+[tool.ruff.format]
+# Keep the code snippets in the documentation as-is.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 ignore = ["E203","E731","E501"]
 select = [
@@ -107,35 +111,36 @@ split-on-trailing-comma = true
 [tool.pytest]
 testpaths = ["tests"]
 
-[tool.mypy]
-mypy_path = ["src", "tests", "examples"]
-ignore_missing_imports = true
-python_version = "3.15"
+[tool.ty.environment]
+python-version = "3.15"
+root = ["src", "tests", "examples"]
 
-[tool.black]
-line-length = 88
-preview = true
+[tool.ty.src]
+include = ["src", "tests", "examples"]
 
-[tool.pyright]
-include = ["src"]
-typeCheckingMode = "strict"
-executionEnvironments = [
-    { root = "tests", reportPrivateUsage = false },
-    { root = "src" }
+[[tool.ty.overrides]]
+# Modules that define, re-export, or test the deprecated PersistentTaskGroup.
+include = [
+    "src/aiotools/__init__.py",
+    "src/aiotools/taskgroup/__init__.py",
+    "src/aiotools/taskgroup/persistent.py",
+    "tests/test_ptaskgroup.py",
+    "tests/test_taskgroup.py",
 ]
+rules = { deprecated = "ignore" }
 
 [dependency-groups]
 dev = [
     "coverage>=7.10.7",
-    "mypy>=1.18.2",
     "pre-commit>=4.3.0",
     "pystack>=1.7.2 ; sys_platform == 'linux'",
-    "pytest>=8.4.2",
-    "pytest-asyncio>=1.2.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.0.0",
-    "ruff>=0.13.3",
+    "ruff>=0.17.6",
     "towncrier>=25.8.0",
     "twine>=6.2.0",
+    "ty>=1.2.0",
 ]
 docs = [
     "sphinx>=8.2.3",

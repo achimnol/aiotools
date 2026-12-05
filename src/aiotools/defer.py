@@ -131,6 +131,6 @@ def adefer(
                 elif inspect.iscoroutine(f):
                     await f
                 else:
-                    f()  # type: ignore[operator]
+                    f()  # ty: ignore[not-callable]
 
     return _wrapped

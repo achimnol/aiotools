@@ -31,11 +31,11 @@ __all__ = (
     "current_ptaskgroup",
 )
 
-current_ptaskgroup: ContextVar[PersistentTaskGroup] = ContextVar("current_ptaskgroup")  # type: ignore[deprecated]
+current_ptaskgroup: ContextVar[PersistentTaskGroup] = ContextVar("current_ptaskgroup")
 
 _ptaskgroup_idx = itertools.count()
-_log = logging.getLogger(__spec__.name)
-_all_ptaskgroups: weakref.WeakSet[PersistentTaskGroup] = weakref.WeakSet()  # type: ignore[deprecated]
+_log = logging.getLogger(__spec__.name)  # ty: ignore[missing-union-attribute]
+_all_ptaskgroups: weakref.WeakSet[PersistentTaskGroup] = weakref.WeakSet()
 
 T = TypeVar("T")
 

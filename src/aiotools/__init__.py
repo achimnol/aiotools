@@ -1,6 +1,3 @@
-# mypy: disable-error-code="deprecated"
-# pyright: reportDeprecated=false
-
 from importlib.metadata import version
 
 __version__ = version("aiotools")

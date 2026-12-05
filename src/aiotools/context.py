@@ -12,9 +12,10 @@ import asyncio
 import contextlib
 from collections.abc import Iterable
 from contextvars import ContextVar
+from types import TracebackType
 from typing import Any, Generic, TypeVar
 
-from .types import AsyncClosable, OptExcInfo
+from .types import AsyncClosable
 
 __all__ = [
     "resetting",
@@ -58,11 +59,21 @@ class resetting(Generic[T]):
     async def __aenter__(self) -> None:
         self._token = self._ctxvar.set(self._value)
 
-    def __exit__(self, *exc_info: OptExcInfo) -> bool | None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
         self._ctxvar.reset(self._token)
         return None
 
-    async def __aexit__(self, *exc_info: OptExcInfo) -> bool | None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
         self._ctxvar.reset(self._token)
         return None
 
@@ -81,7 +92,12 @@ class closing_async(Generic[T_AsyncClosable]):
     async def __aenter__(self) -> T_AsyncClosable:
         return self.thing
 
-    async def __aexit__(self, *exc_info: OptExcInfo) -> bool | None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
         await self.thing.close()
         return None
 
@@ -146,15 +162,17 @@ class AsyncContextGroup:
         )
         return self._cm_yields
 
-    async def __aexit__(self, *exc_info: OptExcInfo) -> None:
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         # Clear references to context variables.
         self._cm_yields.clear()
         # Exceptions are stored into _cm_exits list.
-        # The type-ignore comment is required to embrace the difference between T_T:
-        # types.OptExcInfo                                      = tuple[type[BaseException], BaseException, TracebackType] | tuple[None, None, None]
-        # args@contextlib.AbstractAsyncContextManager.__aexit__ = tuple[type[BaseException] | None, BaseException | None, TracebackType | None]
         self._cm_exits[:] = await asyncio.gather(
-            *(e.__aexit__(*exc_info) for e in self._cm),  # type: ignore[arg-type]
+            *(e.__aexit__(exc_type, exc_val, exc_tb) for e in self._cm),
             return_exceptions=True,
         )
 

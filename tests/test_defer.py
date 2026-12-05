@@ -68,7 +68,7 @@ async def test_adefer() -> None:
 def test_adefer_wrong_func() -> None:
     with pytest.raises(AssertionError):
 
-        @adefer  # type: ignore[arg-type]
+        @adefer  # ty: ignore[invalid-argument-type]
         def myfunc(defer: AsyncDeferFunc) -> None:
             pass
 
