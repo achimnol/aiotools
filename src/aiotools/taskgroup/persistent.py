@@ -16,7 +16,10 @@ from typing import (
     cast,
 )
 
-from typing_extensions import deprecated
+if sys.version_info >= (3, 13):
+    from warnings import deprecated
+else:
+    from typing_extensions import deprecated
 
 from aiotools.types import CoroutineLike
 

@@ -13,6 +13,7 @@ name = "aiotools"
 source = { editable = "." }
 dependencies = [
     { name = "async-lru" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 
 [package.dev-dependencies]
@@ -37,7 +38,10 @@ example = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "async-lru", specifier = ">=2.0.5" }]
+requires-dist = [
+    { name = "async-lru", specifier = ">=2.0.5" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'", specifier = ">=4.5.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [

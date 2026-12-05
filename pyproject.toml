@@ -24,6 +24,7 @@ classifiers = [
 ]
 dependencies = [
     "async-lru>=2.0.5",
+    "typing-extensions>=4.5.0 ; python_full_version < '3.13'",
 ]
 
 [project.urls]
