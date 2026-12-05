@@ -19,6 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development",
 ]
 dependencies = [
@@ -108,7 +109,7 @@ testpaths = ["tests"]
 [tool.mypy]
 mypy_path = ["src", "tests", "examples"]
 ignore_missing_imports = true
-python_version = "3.14"
+python_version = "3.15"
 
 [tool.black]
 line-length = 88
@@ -127,7 +128,7 @@ dev = [
     "coverage>=7.10.7",
     "mypy>=1.18.2",
     "pre-commit>=4.3.0",
-    "pystack>=1.5.1 ; sys_platform == 'linux'",
+    "pystack>=1.7.2 ; sys_platform == 'linux'",
     "pytest>=8.4.2",
     "pytest-asyncio>=1.2.0",
     "pytest-cov>=7.0.0",
